@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ePortfolio - Jeron H Bero</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+        }
+        header h1 { font-size: 2.2rem; margin-bottom: 8px; }
+        header .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .info-item {
+            background: rgba(255,255,255,0.15);
+            padding: 12px 16px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .info-item strong { display: block; font-size: 0.85rem; opacity: 0.8; }
+        nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        nav button {
+            padding: 10px 20px;
+            border: none;
+            background: var(--card);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        nav button.active {
+            background: var(--primary);
+            color: white;
+        }
+        nav button:hover { transform: translateY(-2px); }
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .card h3 { margin-bottom: 8px; color: var(--primary); }
+        .meta { font-size: 0.85rem; color: var(--secondary); margin-bottom: 10px; }
+        .actions { display: flex; gap: 8px; margin-top: 12px; }
+        button.btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .add-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: white;
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+        .add-btn:hover { background: #eff6ff; }
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 { margin-bottom: 16px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .file-list { margin-top: 8px; }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--secondary);
+        }
+        .about-section textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--secondary);
+            font-size: 0.85rem;
+        }
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8rem; }
+            .container { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="displayName">Jeron H Bero</h1>
+            <p class="subtitle">ePortfolio • Introduction to Computing</p>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Student</strong>
+                    <span id="displayStudent">2.2</span>
+                </div>
+                <div class="info-item">
+                    <strong>Section</strong>
+                    <span id="displaySection">SBIT-1H</span>
+                </div>
+                <div class="info-item">
+                    <strong>Course</strong>
+                    <span id="displayCourse">Introduction to Computing</span>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <button class="active" data-section="about">About</button>
+            <button data-section="activities">Activities</button>
+            <button data-section="assignments">Assignments</button>
+            <button data-section="exercises">Exercises</button>
+            <button data-section="settings">Settings</button>
+        </nav>
+
+        <!-- About Section -->
+        <div id="about" class="section active">
+            <div class="card">
+                <h3>About Me</h3>
+                <div class="about-section">
+                    <textarea id="aboutText" placeholder="Write something about yourself, your goals, or introduction..."></textarea>
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="saveAbout()">Save About</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activities -->
+        <div id="activities" class="section">
+            <button class="add-btn" onclick="openModal('activities')">+ Add Activity</button>
+            <div id="activitiesList"></div>
+        </div>
+
+        <!-- Assignments -->
+        <div id="assignments" class="section">
+            <button class="add-btn" onclick="openModal('assignments')">+ Add Assignment</button>
+            <div id="assignmentsList"></div>
+        </div>
+
+        <!-- Exercises -->
+        <div id="exercises" class="section">
+            <button class="add-btn" onclick="openModal('exercises')">+ Add Exercise</button>
+            <div id="exercisesList"></div>
+        </div>
+
+        <!-- Settings -->
+        <div id="settings" class="section">
+            <div class="card">
+                <h3>Edit Profile</h3>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" value="Jeron H Bero">
+                </div>
+                <div class="form-group">
+                    <label>Student</label>
+                    <input type="text" id="editStudent" value="2.2">
+                </div>
+                <div class="form-group">
+                    <label>Section</label>
+                    <input type="text" id="editSection" value="SBIT-1H">
+                </div>
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" id="editCourse" value="Introduction to Computing">
+                </div>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+            <div class="card">
+                <h3>Data Management</h3>
+                <p style="margin-bottom: 12px; color: var(--secondary); font-size: 0.9rem;">
+                    Your portfolio data is saved locally in your browser. Export to backup or share.
+                </p>
+                <button class="btn btn-secondary" onclick="exportData()">Export Portfolio (JSON)</button>
+                <button class="btn btn-danger" onclick="clearData()" style="margin-left: 8px;">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add Item</h2>
+            <input type="hidden" id="editId">
+            <input type="hidden" id="currentType">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="itemTitle" placeholder="e.g., Lab Activity 1 - Computer Hardware">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="itemDate">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="itemDescription" placeholder="Describe the activity, what you learned, or key points..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Attach Files (optional)</label>
+                <input type="file" id="itemFiles" multiple>
+                <div id="currentFiles" class="file-list"></div>
+                <p style="font-size: 0.75rem; color: var(--secondary); margin-top: 4px;">
+                    Note: Files are stored in browser memory. Large files may not save properly. Max recommended ~2MB per file.
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn btn-primary" onclick="saveItem()">Save</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="saveIndicator">Saved!</div>
+
+    <footer>
+        ePortfolio of Jeron H Bero • SBIT-1H • Introduction to Computing<br>
+        Data is stored locally in your browser.
+    </footer>
+
+    <script>
+        // Data structure
+        let portfolio = {
+            profile: {
+                name: "Jeron H Bero",
+                student: "2.2",
+                section: "SBIT-1H",
+                course: "Introduction to Computing",
+                about: "Hello! I am Jeron H Bero, a student of SBIT-1H taking Introduction to Computing. This ePortfolio showcases my activities, assignments, and exercises throughout the course."
+            },
+            activities: [],
+            assignments: [],
+            exercises: []
+        };
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('jeronEportfolio');
+            if (saved) {
+                portfolio = JSON.parse(saved);
+            }
+            updateDisplay();
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem('jeronEportfolio', JSON.stringify(portfolio));
+            showSaveIndicator();
+        }
+
+        function showSaveIndicator() {
+            const el = document.getElementById('saveIndicator');
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 2000);
+        }
+
+        function updateDisplay() {
+            document.getElementById('displayName').textContent = portfolio.profile.name;
+            document.getElementById('displayStudent').textContent = portfolio.profile.student;
+            document.getElementById('displaySection').textContent = portfolio.profile.section;
+            document.getElementById('displayCourse').textContent = portfolio.profile.course;
+            document.getElementById('aboutText').value = portfolio.profile.about || '';
+            
+            document.getElementById('editName').value = portfolio.profile.name;
+            document.getElementById('editStudent').value = portfolio.profile.student;
+            document.getElementById('editSection').value = portfolio.profile.section;
+            document.getElementById('editCourse').value = portfolio.profile.course;
+        }
+
+        // Navigation
+        document.querySelectorAll('nav button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.section).classList.add('active');
+            });
+        });
+
+        function saveAbout() {
+            portfolio.profile.about = document.getElementById('aboutText').value;
+            saveData();
+        }
+
+        function saveProfile() {
+            portfolio.profile.name = document.getElementById('editName').value;
+            portfolio.profile.student = document.getElementById('editStudent').value;
+            portfolio.profile.section = document.getElementById('editSection').value;
+            portfolio.profile.course = document.getElementById('editCourse').value;
+            updateDisplay();
+            saveData();
+        }
+
+        // Modal
+        let currentFiles = [];
+
+        function openModal(type, item = null) {
+            document.getElementById('currentType').value = type;
+            document.getElementById('modalTitle').textContent = item ? 'Edit Item' : 'Add ' + type.slice(0, -1);
+            document.getElementById('editId').value = item ? item.id : '';
+            document.getElementById('itemTitle').value = item ? item.title : '';
+            document.getElementById('itemDate').value = item ? item.date : new Date().toISOString().split('T')[0];
+            document.getElementById('itemDescription').value = item ? item.description : '';
+            
+            currentFiles = item && item.files ? [...item.files] : [];
+            renderCurrentFiles();
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('itemFiles').value = '';
+            currentFiles = [];
+        }
+
+        document.getElementById('itemFiles').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentFiles.push({
+                        name: file.name,
+                        type: file.type,
+                        data: event.target.result
+                    });
+                    renderCurrentFiles();
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        function renderCurrentFiles() {
+            const container = document.getElementById('currentFiles');
+            container.innerHTML = currentFiles.map((f, i) => `
+                <div class="file-item">
+                    <span>${f.name}</span>
+                    <button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="removeFile(${i})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFile(index) {
+            currentFiles.splice(index, 1);
+            renderCurrentFiles();
+        }
+
+        function saveItem() {
+            const type = document.getElementById('currentType').value;
+            const id = document.getElementById('editId').value;
+            const item = {
+                id: id || Date.now().toString(),
+                title: document.getElementById('itemTitle').value,
+                date: document.getElementById('itemDate').value,
+                description: document.getElementById('itemDescription').value,
+                files: currentFiles
+            };
+
+            if (!item.title) {
+                alert('Please enter a title');
+                return;
+            }
+
+            if (id) {
+                const index = portfolio[type].findIndex(i => i.id === id);
+                if (index !== -1) portfolio[type][index] = item;
+            } else {
+                portfolio[type].unshift(item);
+            }
+
+            saveData();
+            renderList(type);
+            closeModal();
+        }
+
+        function renderList(type) {
+            const container = document.getElementById(type + 'List');
+            const items = portfolio[type] || [];
+            
+            if (items.length === 0) {
+                container.innerHTML = `<div class="empty-state">No ${type} yet. Click the button above to add one.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="card">
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <div class="meta">${item.date ? new Date(item.date).toLocaleDateString() : 'No date'}</div>
+                    <p>${escapeHtml(item.description).replace(/\\n/g, '<br>')}</p>
+                    ${item.files && item.files.length > 0 ? `
+                        <div style="margin-top: 12px;">
+                            <strong style="font-size: 0.85rem;">Attachments:</strong>
+                            ${item.files.map(f => `
+                                <div class="file-item" style="margin-top: 6px;">
+                                    <a href="${f.data}" download="${f.name}" style="color: var(--primary); text-decoration: none;">
+                                        📎 ${escapeHtml(f.name)}
+                                    </a>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="openModal('${type}', ${JSON.stringify(item).replace(/"/g, '"')})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteItem('${type}', '${item.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAll() {
+            ['activities', 'assignments', 'exercises'].forEach(renderList);
+        }
+
+        function deleteItem(type, id) {
+            if (confirm('Delete this item?')) {
+                portfolio[type] = portfolio[type].filter(i => i.id !== id);
+                saveData();
+                renderList(type);
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(portfolio, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'jeron-bero-eportfolio.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearData() {
+            if (confirm('This will delete all your portfolio data. Are you sure?')) {
+                localStorage.removeItem('jeronEportfolio');
+                location.reload();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Init
+        loadData();
+
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
